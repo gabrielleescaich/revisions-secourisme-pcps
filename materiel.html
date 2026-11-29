@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matériel : range-le au bon endroit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef3fa;--surf:#fff;--ink:#14233b;--mut:#55627a;--line:#c8d3e4;--acc:#0b4f9e;--accs:#e3edfa;--ok:#1f7a4d;--oks:#dff3e8;--bad:#b42318;--bads:#fde4e1;--accfg:#fff;--or:#f7931e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--surf:#172236;--ink:#eaf0fa;--mut:#9eabc2;--line:#2b3a55;--acc:#6ea2f5;--accs:#1c2e4d;--ok:#5ad19a;--oks:#14301f;--bad:#ff8a80;--bads:#3a1815;--accfg:#0b1220;color-scheme:dark}}
@@ -45,8 +48,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (max-width:520px){main{padding:12px 10px}.chip{font-size:.78rem;padding:3px 8px}.bank{gap:4px;padding:6px;max-height:24vh}.card{padding:6px 8px}.card h2{font-size:.82rem}.bk-tb button{font-size:.75rem;padding:3px 7px}.zr b{min-width:18px;height:18px;font-size:.7rem}}
 @media (min-width:700px){main{max-width:1180px}.lay{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}.lay .dock{order:2;position:sticky;top:8px;bottom:auto;margin:0;border-radius:12px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.15);padding-bottom:0}.lay .bank{max-height:none;flex:1;min-height:0;justify-content:flex-start;align-content:flex-start;padding:10px}.lay .bk-tb{flex:none}.lay .bk-tb button{padding:4px 7px;font-size:.8rem}}
 .tabs{display:block}.trow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.trow button{flex:1 1 auto}
-.tabs{margin:14px 0 22px;padding-bottom:16px;border-bottom:3px solid var(--or)}
+.tabs{position:relative;margin:14px 0 30px;padding-bottom:16px;border-bottom:3px solid var(--or)}.tabs::after{content:"";position:absolute;left:0;right:0;bottom:-9px;border-bottom:3px solid var(--acc)}
 .src{margin:18px 0 8px;text-align:left;font-size:.8rem;color:var(--mut);line-height:1.4}.src a{color:var(--mut);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}.src a:hover{text-decoration-thickness:3px}
+.tabs button{font-size:.78rem;min-height:34px;padding:4px 9px}
+.bt{font-size:1.2rem;margin:0 0 12px;color:var(--ink);text-align:center}
 </style>
 </head>
 <body><style>:root{padding-top:24px!important}.home-tab{position:absolute;top:0;left:max(0px,env(safe-area-inset-left,0px));z-index:30;display:inline-block;padding:3px 10px 4px;font:700 .75rem/1.2 Nunito,system-ui,sans-serif;text-decoration:none;color:#0b4f9e;background:#fff;border:2px solid #f7931e;border-top:0;border-radius:0 0 8px 8px;box-shadow:0 2px 4px rgba(0,0,0,.15)}.home-tab:hover,.home-tab:focus-visible{background:#f7931e;color:#14233b}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .home-tab{background:#172236;color:#8fbaf5}}:root[data-theme="dark"] .home-tab{background:#172236;color:#8fbaf5}</style><a class="home-tab" href="index.html">← Accueil</a>
@@ -78,7 +83,7 @@ function chip(it){const c=el('button','chip'+(it.st===1?' ok':it.st===2?' ko':''
  c.onclick=e=>{e.stopPropagation();if(it.at&&it.st===0||it.at&&it.st===2){it.at=null;it.st=0;sel=null}else if(it.at){return}else sel=sel===it?null:it;render()};return c}
 function put(z){if(!sel)return;sel.at=z;sel.st=0;sel=null;$('msg').textContent='';render()}
 function render(){
- const T=STS[cur];const tb=$('tabs');tb.innerHTML='';const rows={};BAGS.forEach((B,i)=>{const k=/VPS Magenta$/.test(B.tab)?0:/VL Valmy$/.test(B.tab)?1:2;(rows[k]=rows[k]||el('div','trow')).append((()=>{const b=el('button',i===cur?'on':'',B.tab);b.type='button';b.onclick=()=>{cur=i;sel=null;$('msg').textContent='';render()};return b})())});Object.keys(rows).sort().forEach(k=>tb.append(rows[k]));const v=$('v');v.innerHTML='';let n=0;
+ const T=STS[cur];const tb=$('tabs');tb.innerHTML='';const rows={};BAGS.forEach((B,i)=>{const k=/VPS Magenta$/.test(B.tab)?0:/VL Valmy$/.test(B.tab)?1:2;(rows[k]=rows[k]||el('div','trow')).append((()=>{const b=el('button',i===cur?'on':'',B.tab);b.type='button';b.onclick=()=>{cur=i;sel=null;$('msg').textContent='';render()};return b})())});Object.keys(rows).sort().forEach(k=>tb.append(rows[k]));const v=$('v');v.innerHTML='';v.append(el('h2','bt',BAGS[cur].tab));let n=0;
  const u=el('div','u'),phs=el('div','phs'),cards=el('div','cards');u.append(phs,cards);BAGS[cur].sacs.forEach(S=>{
  const ph=el('div','ph'),w=el('div','w');const im=el('img');im.src=S.img;im.alt='Photo du sac de soins ouvert';w.append(im);
  const nums={};
