@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Choisis ta manoeuvre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3fa;--surf:#fff;--ink:#14233b;--mut:#55627a;--line:#c8d3e4;--acc:#0b4f9e;--accs:#e3edfa;--accfg:#fff;--or:#f7931e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--surf:#172236;--ink:#eaf0fa;--mut:#9eabc2;--line:#2b3a55;--acc:#6ea2f5;--accs:#1c2e4d;--accfg:#0b1220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1522;--surf:#172236;--ink:#eaf0fa;--mut:#9eabc2;--line:#2b3a55;--acc:#6ea2f5;--accs:#1c2e4d;--accfg:#0b1220;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0 0 4px;border-bottom:4px solid var(--or);padding-bottom:6px;display:inline-block}
+.sub{color:var(--mut);margin:6px 0 14px}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lbl{font-weight:700;font-size:.85rem;color:var(--mut);margin:0 0 6px}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.nums button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;background:var(--surf);border:2px solid var(--ink);border-radius:14px;font-weight:800;font-size:1.9rem;line-height:1}
+.nums button small{font-size:.68rem;font-weight:700;color:var(--mut)}
+.nums button[aria-pressed="true"]{background:var(--ink);color:var(--surf);box-shadow:inset 0 -5px 0 var(--or)}
+.nums button[aria-pressed="true"] small{color:var(--surf)}
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.lv button{padding:10px 8px;background:var(--surf);border:2px solid var(--ink);border-radius:14px;font-weight:800;font-size:1.1rem}
+.lv button[aria-pressed="true"]{background:var(--ink);color:var(--surf);box-shadow:inset 0 -5px 0 var(--or)}
+.opt{display:flex;gap:8px;align-items:center;margin:14px 0 6px;font-weight:600;font-size:.92rem;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--acc)}
+.cnt{margin:14px 0 4px;font-weight:700;color:var(--mut);font-size:.95rem}
+h2{font-size:1rem;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+h2 i{font-style:normal;background:var(--acc);color:var(--accfg);border-radius:999px;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;padding:0 6px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+li a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 14px;background:var(--surf);border:2px solid var(--line);border-left:6px solid var(--or);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
+li a:hover{border-color:var(--acc);border-left-color:var(--or)}
+li a span{color:var(--acc);font-weight:700;font-size:.82rem;white-space:nowrap}
+.est{color:var(--mut);font-weight:600;font-size:.8rem}
+.empty{padding:14px;background:var(--surf);border:2px dashed var(--line);border-radius:10px;color:var(--mut)}
+.src{margin:18px 0 8px;text-align:left;font-size:.8rem;color:var(--mut);line-height:1.4}
+.src a{color:var(--mut);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.src a:hover{text-decoration-thickness:3px}
+</style>
+</head>
+<body><style>:root{padding-top:24px!important}.home-tab{position:absolute;top:0;left:max(0px,env(safe-area-inset-left,0px));z-index:30;display:inline-block;padding:3px 10px 4px;font:700 .75rem/1.2 Nunito,system-ui,sans-serif;text-decoration:none;color:#0b4f9e;background:#fff;border:2px solid #f7931e;border-top:0;border-radius:0 0 8px 8px;box-shadow:0 2px 4px rgba(0,0,0,.15)}.home-tab:hover,.home-tab:focus-visible{background:#f7931e;color:#14233b}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .home-tab{background:#172236;color:#8fbaf5}}:root[data-theme="dark"] .home-tab{background:#172236;color:#8fbaf5}</style><a class="home-tab" href="index.html">← Accueil</a>
+<main>
+<h1>Choisis ta manoeuvre</h1>
+<p class="sub">Choisis le nombre de secouristes dont tu disposes&nbsp;: la liste des manœuvres possibles s’affiche. Touche une manœuvre pour voir la vidéo.</p>
+<div class="lbl">Niveau</div>
+<div class="lv" id="lv" role="group" aria-label="Niveau"></div>
+<div class="lbl">Nombre de secouristes</div>
+<div class="nums" id="nums" role="group" aria-label="Nombre de secouristes"></div>
+<label class="opt"><input type="checkbox" id="ex"> Seulement les manœuvres à exactement ce nombre de secouristes</label>
+<div class="cnt" id="cnt" aria-live="polite"></div>
+<div id="out"></div>
+<p class="src">Source&nbsp;: <a id="srcl" href="https://www.youtube.com/playlist?list=PLTv0NK8etT_CUtIIrTtmdKORhajwpl8CQ" target="_blank" rel="noopener">Playlist PSE1 de la Protection Civile&nbsp;↗</a></p>
+</main>
+<script>
+const V2=[{"t": "L’attelle cervico-thoracique", "id": "7xbjU5qUq48", "n": 3, "e": 0}, {"t": "Le matelas immobilisateur à dépression", "id": "iN3neq6eKY0", "n": 4, "e": 0}, {"t": "Arrimage d’une victime", "id": "g7qYPfaMriM", "n": 2, "e": 0}, {"t": "Brancardage à quatre sauveteurs", "id": "lSYdq63GRNE", "n": 4, "e": 0}, {"t": "Brancardage à trois sauveteurs", "id": "L7MnP2-Ec9E", "n": 3, "e": 0}, {"t": "Le brancard cuillère", "id": "jJgr4WGULKw", "n": 3, "e": 1}, {"t": "Plan dur debout", "id": "afDkgkSBlXg", "n": 3, "e": 0}, {"t": "Plan dur sur le ventre", "id": "Uwv2KkS9AUg", "n": 3, "e": 1}, {"t": "Pose d’un collier cervical", "id": "HAci5f6rr34", "n": 2, "e": 0}, {"t": "Positions d’attente et de transport", "id": "LaaGvnaAQCg", "n": 2, "e": 0}, {"t": "Préparation d’un dispositif de portage", "id": "LllFGdnLqX8", "n": 2, "e": 0}, {"t": "Relevage à quatre sauveteurs", "id": "vTl-m7m6ZyI", "n": 4, "e": 0}, {"t": "Relevage à trois sauveteurs", "id": "huDMVY0AKoA", "n": 3, "e": 0}, {"t": "Relevage d’une victime en position particulière", "id": "Q58V3ktFtTM", "n": 4, "e": 1}, {"t": "Score de Glasgow", "id": "tRbt4MFR8GE", "n": 1, "e": 0}, {"t": "Test FAST", "id": "21sgOTWQJxc", "n": 1, "e": 0}, {"t": "Aide à la marche et déplacement d’une victime non valide", "id": "osZzT5vFSPw", "n": 2, "e": 0}, {"t": "Accouchement inopiné", "id": "b2R11_HBI5w", "n": 2, "e": 0}, {"t": "Soin au cordon", "id": "CMaxyrkBYKs", "n": 1, "e": 1}, {"t": "Malaises particuliers", "id": "RPvcfXde58M", "n": 1, "e": 0}, {"t": "Mise en place d’une contention pelvienne", "id": "CiII6gfyhuQ", "n": 5, "e": 1}, {"t": "Prise en charge du nouveau-né à la naissance", "id": "yNVddkVHd8g", "n": 2, "e": 0}, {"t": "Réalisation d’un électrocardiogramme", "id": "Yme2Z6-33CA", "n": 2, "e": 0}, {"t": "L’alèse portoir", "id": "NRjvM6LyWGE", "n": 3, "e": 0}, {"t": "Plan dur sur le dos", "id": "V57GMMXH1IU", "n": 4, "e": 1}, {"t": "Immobilisation générale sur plan dur", "id": "7fvf0mqpAIw", "n": 4, "e": 1}, {"t": "Principes de réchauffement d’une victime", "id": "dGw7Bmv8O74", "n": 3, "e": 0}, {"t": "Pendaison, strangulation", "id": "C90XlxdYEVk", "n": 2, "e": 1}];
+const V1=[{"t": "Positions d’attente et de transport", "id": "LaaGvnaAQCg", "n": 2, "e": 0}, {"t": "Accident d’Exposition à un risque Viral (AEV)", "id": "RxkEiMewuds", "n": 2, "e": 1}, {"t": "Administration d’oxygène en inhalation", "id": "9rJFUCQMrLo", "n": 1, "e": 0}, {"t": "Aide à la marche et déplacement d’une victime non valide", "id": "osZzT5vFSPw", "n": 2, "e": 0}, {"t": "Application de froid", "id": "OYLdnBeZCT0", "n": 2, "e": 1}, {"t": "Aspiration de mucosités", "id": "AriED-GxSXI", "n": 2, "e": 0}, {"t": "Dégagement d’urgence", "id": "R6LpKMlOgNA", "n": 1, "e": 0}, {"t": "Equipement de protection contre les agents infectieux Partie 1", "id": "IvxQ0q9G0Zk", "n": 1, "e": 0}, {"t": "Equipement de protection contre les agents infectieux Partie 2", "id": "05Umz22gxoY", "n": 1, "e": 0}, {"t": "Gants stériles et gants", "id": "P7s2zvGkBEQ", "n": 1, "e": 0}, {"t": "Hémorragie externe - Garrot et Gaze Imbibée de Substance Hémostatique", "id": "qmRJqtKXYDI", "n": 2, "e": 0}, {"t": "L’hémorragie externe - Le pansement compressif d’urgence", "id": "ASU-L7AwV_8", "n": 2, "e": 0}, {"t": "Hémorragies extériorisées", "id": "aIIECs2rTLs", "n": 1, "e": 0}, {"t": "Hémorragies externe - Conduite à Tenir", "id": "EtnwVQ3ixFg", "n": 2, "e": 0}, {"t": "L’arrêt cardiaque - Victime adulte", "id": "zw80f8cpIXQ", "n": 2, "e": 0}, {"t": "L’attelle à dépression - Immobilisation de l’épaule", "id": "IR3tYhqge-s", "n": 2, "e": 0}, {"t": "L’attelle à dépression - Immobilisation de membre", "id": "ZOX7XPQTzBI", "n": 3, "e": 0}, {"t": "L’attelle à traction - Immobilisation de membre inférieur", "id": "w_9ew_l9zHM", "n": 3, "e": 0}, {"t": "L’écharpe - Immobilisation de membre supérieur", "id": "AG04heNJwdc", "n": 1, "e": 0}, {"t": "La canule oropharyngée", "id": "toWeZH5VkHQ", "n": 1, "e": 1}, {"t": "La Palpation", "id": "azXoozi_3ss", "n": 1, "e": 1}, {"t": "Lavage et friction des mains", "id": "iGGGPoaZu58", "n": 1, "e": 0}, {"t": "Le retournement d’urgence", "id": "WnA2pflJmqY", "n": 2, "e": 0}, {"t": "Mesure de la glycémie capillaire", "id": "Mv1Nvy8TAhg", "n": 1, "e": 0}, {"t": "Mesure de la pression artérielle", "id": "W9fhQs6ahKQ", "n": 2, "e": 0}, {"t": "Mesure de la saturation pulsée en oxygène", "id": "wsLlMRg8v7A", "n": 1, "e": 0}, {"t": "Mesure de la température", "id": "33AMqYImrxo", "n": 1, "e": 1}, {"t": "Pose d’un collier cervical", "id": "HAci5f6rr34", "n": 2, "e": 0}, {"t": "Position latérale de sécurité à deux secouristes", "id": "EEEtUOic9p4", "n": 2, "e": 0}, {"t": "Préparation d’un dispositif de portage", "id": "LllFGdnLqX8", "n": 2, "e": 0}, {"t": "Retrait d’un casque de protection", "id": "YnDjZYXtcM8", "n": 2, "e": 0}, {"t": "Section de membre", "id": "zXmBO7lMrP0", "n": 2, "e": 0}, {"t": "Test FAST", "id": "21sgOTWQJxc", "n": 1, "e": 0}, {"t": "Traumatisme des membres", "id": "SLTHnAbPtC8", "n": 2, "e": 0}, {"t": "Arrimage d’une victime", "id": "g7qYPfaMriM", "n": 2, "e": 0}, {"t": "Utilisation d’une bouteille d’oxygène", "id": "eI3IyNimGSY", "n": 1, "e": 0}, {"t": "Ventilation artificielle par un insufflateur manuel", "id": "TYd2jGk7zF4", "n": 2, "e": 0}, {"t": "Libération des voies aériennes", "id": "m7nJxL4qWFk", "n": 2, "e": 0}, {"t": "Les Brûlures Généralités et brûlures thermiques", "id": "aJsU-jz5ig0", "n": 2, "e": 0}, {"t": "L’arrêt cardiaque Enfant et nourrisson", "id": "M4HHa_fsJzo", "n": 3, "e": 0}, {"t": "Pansements", "id": "pDpXqmPEI9s", "n": 2, "e": 0}, {"t": "Les Brûlures Autres types", "id": "rePHY4wh-vE", "n": 2, "e": 0}];
+let LV='PSE1';
+const SRC={PSE1:"https://www.youtube.com/playlist?list=PLTv0NK8etT_CUtIIrTtmdKORhajwpl8CQ",PSE2:"https://www.youtube.com/playlist?list=PLTv0NK8etT_DzKLPKddlcFxpWC-_KfpDl"};
+const $=id=>document.getElementById(id);
+let N=3;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function render(){
+ const nums=$('nums');nums.replaceChildren();
+ for(let k=1;k<=5;k++){const b=el('button','',String(k));b.type='button';b.setAttribute('aria-pressed',k===N);b.onclick=()=>{N=k;render()};nums.append(b)}
+ const lv=$('lv');lv.replaceChildren();['PSE1','PSE2'].forEach(x=>{const b=el('button','',x);b.type='button';b.setAttribute('aria-pressed',x===LV);b.onclick=()=>{LV=x;render()};lv.append(b)});
+ const V=LV==='PSE1'?V1:V2;$('srcl').href=SRC[LV];$('srcl').textContent='Playlist '+LV+' de la Protection Civile ↗';
+ const ex=$('ex').checked;const L=V.filter(v=>ex?v.n===N:v.n<=N);
+ $('cnt').textContent=L.length+' manœuvre'+(L.length>1?'s':'')+' possible'+(L.length>1?'s':'')+' en '+LV+' avec '+N+' secouriste'+(N>1?'s':'')+(ex?'':' ou moins');
+ const out=$('out');out.replaceChildren();
+ if(!L.length){out.append(el('div','empty','Aucune manœuvre à exactement '+N+' secouriste'+(N>1?'s':'')+'.'));return}
+ for(let k=1;k<=5;k++){const g=L.filter(v=>v.n===k);if(!g.length)continue;
+  const h=el('h2');h.append(el('i','',String(k)),document.createTextNode(k>1?'secouristes':'secouriste'));out.append(h);
+  const u=el('ul');g.forEach(v=>{const li=el('li');const a=el('a');a.href='https://www.youtube.com/watch?v='+v.id;a.target='_blank';a.rel='noopener';
+   const s=el('span');s.textContent='Vidéo ↗';const t=document.createElement('div');t.textContent=v.t+(v.e?' ≈':'');a.append(t,s);li.append(a);u.append(li)});out.append(u)}
+}
+$('ex').onchange=render;
+render();
+</script>
+</body>
+</html>
