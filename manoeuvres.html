@@ -51,7 +51,6 @@ li a span{color:var(--acc);font-weight:700;font-size:.82rem;white-space:nowrap}
 <div class="lv" id="lv" role="group" aria-label="Niveau"></div>
 <div class="lbl">Nombre de secouristes</div>
 <div class="nums" id="nums" role="group" aria-label="Nombre de secouristes"></div>
-<label class="opt"><input type="checkbox" id="ex"> Seulement les manœuvres à exactement ce nombre de secouristes</label>
 <div class="cnt" id="cnt" aria-live="polite"></div>
 <div id="out"></div>
 <p class="src">Source&nbsp;: <a id="srcl" href="https://www.youtube.com/playlist?list=PLTv0NK8etT_CUtIIrTtmdKORhajwpl8CQ" target="_blank" rel="noopener">Playlist PSE1 de la Protection Civile&nbsp;↗</a></p>
@@ -69,16 +68,15 @@ function render(){
  for(let k=1;k<=5;k++){const b=el('button','',String(k));b.type='button';b.setAttribute('aria-pressed',k===N);b.onclick=()=>{N=k;render()};nums.append(b)}
  const lv=$('lv');lv.replaceChildren();['PSE1','PSE2'].forEach(x=>{const b=el('button','',x);b.type='button';b.setAttribute('aria-pressed',x===LV);b.onclick=()=>{LV=x;render()};lv.append(b)});
  const V=LV==='PSE1'?V1:V2;$('srcl').href=SRC[LV];$('srcl').textContent='Playlist '+LV+' de la Protection Civile ↗';
- const ex=$('ex').checked;const L=V.filter(v=>ex?v.n===N:v.n<=N);
- $('cnt').textContent=L.length+' manœuvre'+(L.length>1?'s':'')+' possible'+(L.length>1?'s':'')+' en '+LV+' avec '+N+' secouriste'+(N>1?'s':'')+(ex?'':' ou moins');
+ const L=V.filter(v=>v.n<=N);
+ $('cnt').textContent=L.length+' manœuvre'+(L.length>1?'s':'')+' possible'+(L.length>1?'s':'')+' en '+LV+' avec '+N+' secouriste'+(N>1?'s':'');
  const out=$('out');out.replaceChildren();
- if(!L.length){out.append(el('div','empty','Aucune manœuvre à exactement '+N+' secouriste'+(N>1?'s':'')+'.'));return}
+ if(!L.length){out.append(el('div','empty','Aucune manœuvre avec '+N+' secouriste'+(N>1?'s':'')+'.'));return}
  for(let k=1;k<=5;k++){const g=L.filter(v=>v.n===k);if(!g.length)continue;
   const h=el('h2');h.append(el('i','',String(k)),document.createTextNode(k>1?'secouristes':'secouriste'));out.append(h);
   const u=el('ul');g.forEach(v=>{const li=el('li');const a=el('a');a.href='https://www.youtube.com/watch?v='+v.id;a.target='_blank';a.rel='noopener';
    const s=el('span');s.textContent='Vidéo ↗';const t=document.createElement('div');t.textContent=v.t+(v.e?' ≈':'');a.append(t,s);li.append(a);u.append(li)});out.append(u)}
 }
-$('ex').onchange=render;
 render();
 </script>
 </body>
