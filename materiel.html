@@ -79,7 +79,7 @@ const MALB={"img": null, "zones": [{"id": "g", "t": "Boîtes de gants", "c": "#1
 const MALM={img:null,zones:[{id:'malle',t:'Malle rouge',c:'#0f9aa8',r:null}],items:{malle:[].concat(...MALB.zones.map(z=>MALB.items[z.id]))}};
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const BAGS=[{tab:'Sac de soins',sacs:SACS},{tab:"Sac d’assistance ventilatoire",sacs:VENTS},{tab:'Véhicule VPS Magenta',sacs:[VEH]},{tab:'Autres',sacs:[DEFM,ASPB,DAEB,MALM]},{tab:'Sac POM',sacs:[POMB]},{tab:'Véhicule VL Valmy',sacs:[VVAL]}];
+const BAGS=[{tab:'Sac de soins',sacs:SACS},{tab:"Sac d’assistance ventilatoire",sacs:VENTS},{tab:'Véhicule VPS Magenta',sacs:[VEH]},{tab:'Sac POM',sacs:[POMB]},{tab:'Autres',sacs:[DEFM,ASPB,DAEB,MALM]},{tab:'Véhicule VL Valmy',sacs:[VVAL]}];
 const STS=BAGS.map((B,bi)=>{const items=[];B.sacs.forEach((s,si)=>{for(const z of s.zones)(s.items[z.id]||[]).forEach(t=>items.push({id:bi+'-'+si+'-'+items.length,t,z:z.id,at:null,st:0}))});return {items,order:shuf(items.map((_,i)=>i))}});
 let cur=0;
 let sel=null;
@@ -89,7 +89,7 @@ function chip(it){const c=el('button','chip'+(it.st===1?' ok':it.st===2?' ko':''
  c.onclick=e=>{e.stopPropagation();if(it.at&&it.st===0||it.at&&it.st===2){it.at=null;it.st=0;sel=null}else if(it.at){return}else sel=sel===it?null:it;render()};return c}
 function put(z){if(!sel)return;sel.at=z;sel.st=0;sel=null;$('msg').textContent='';render()}
 function render(){
- const T=STS[cur];const tb=$('tabs');tb.innerHTML='';const rows={};BAGS.forEach((B,i)=>{const k=/^(Sac de soins|Sac d’assistance ventilatoire)$/.test(B.tab)?0:/^Véhicule VPS Magenta$|VL Valmy$/.test(B.tab)?1:/^(Sac POM|Malle rouge)$/.test(B.tab)?2:3;(rows[k]=rows[k]||el('div','trow')).append((()=>{const b=el('button',i===cur?'on':'',B.tab);b.type='button';b.onclick=()=>{cur=i;sel=null;$('msg').textContent='';render()};return b})())});Object.keys(rows).sort().forEach(k=>tb.append(rows[k]));const v=$('v');v.innerHTML='';v.append(el('h2','bt',BAGS[cur].tab));let n=0;
+ const T=STS[cur];const tb=$('tabs');tb.innerHTML='';const rows={};BAGS.forEach((B,i)=>{const k=/^(Sac de soins|Sac d’assistance ventilatoire)$/.test(B.tab)?0:/^Véhicule VPS Magenta$|VL Valmy$/.test(B.tab)?1:/^(Sac POM|Autres)$/.test(B.tab)?2:3;(rows[k]=rows[k]||el('div','trow')).append((()=>{const b=el('button',i===cur?'on':'',B.tab);b.type='button';b.onclick=()=>{cur=i;sel=null;$('msg').textContent='';render()};return b})())});Object.keys(rows).sort().forEach(k=>tb.append(rows[k]));const v=$('v');v.innerHTML='';v.append(el('h2','bt',BAGS[cur].tab));let n=0;
  const u=el('div','u'),phs=el('div','phs'),cards=el('div','cards');u.append(phs,cards);BAGS[cur].sacs.forEach(S=>{
  const ph=el('div','ph'),w=el('div','w');const im=el('img');im.src=S.img;im.alt=S.alt||'Photo du sac de soins ouvert';w.append(im);
  const nums={};
