@@ -50,14 +50,14 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 .note+.note{margin-top:6px}
 .note{margin:18px 0 0;font-size:.68rem;font-style:italic;color:var(--mut);line-height:1.35}
 .cnt{margin:18px 0 6px;padding:10px 14px;background:var(--accs);border-left:6px solid var(--or);border-radius:10px;color:var(--ink);font-weight:800;font-size:1.1rem}
-h2{font-size:1rem;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
-h2 i{font-style:normal;background:var(--acc);color:var(--accfg);border-radius:999px;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;padding:0 6px}
+h2{font-size:.92rem;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+h2 i{font-style:normal;background:var(--acc);color:var(--accfg);border-radius:999px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;padding:0 6px}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-li a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 14px;background:var(--surf);border:2px solid var(--line);border-left:6px solid var(--or);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
+li a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 12px;background:var(--surf);border:2px solid var(--line);border-left:6px solid var(--or);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.9rem}
 li a:hover{border-color:var(--acc);border-left-color:var(--or)}
-li a span{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;color:var(--acc);font-weight:700;font-size:.82rem;white-space:nowrap}
+li a span{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;color:var(--acc);font-weight:700;font-size:.74rem;white-space:nowrap}
 li a span em{font-style:normal}
-li a span img{width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--bg);display:block}
+li a span img{width:80px;height:45px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--bg);display:block}
 .est{color:var(--mut);font-weight:600;font-size:.8rem}
 .empty{padding:14px;background:var(--surf);border:2px dashed var(--line);border-radius:10px;color:var(--mut)}
 .src{margin:18px 0 8px;text-align:left;font-size:.8rem;color:var(--mut);line-height:1.4}
@@ -94,7 +94,7 @@ const $=id=>document.getElementById(id);
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function group(id,opts,cur,set){const g=$(id);g.replaceChildren();opts.forEach(([k,t])=>{const b=el('button','',t);b.type='button';b.setAttribute('aria-pressed',k===cur);b.onclick=()=>{set(k);render()};g.append(b)})}
 function mk(v){const li=el('li');const a=el('a');a.href='https://www.youtube.com/watch?v='+v.id;a.target='_blank';a.rel='noopener';
-   const s=el('span');const im=el('img');im.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';im.alt='';im.loading='lazy';im.width=96;im.height=54;im.onerror=()=>im.remove();s.append(im,el('em','','Vidéo ↗'));const t=document.createElement('div');t.textContent=v.t;a.append(t,s);li.append(a);return li}
+   const s=el('span');const im=el('img');im.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';im.alt='';im.loading='lazy';im.width=80;im.height=45;im.onerror=()=>im.remove();s.append(im,el('em','','Vidéo ↗'));const t=document.createElement('div');t.textContent=v.t;a.append(t,s);li.append(a);return li}
 let DRAW=null;
 function render(){
  const nums=$('nums');nums.replaceChildren();
@@ -102,6 +102,7 @@ function render(){
  const V=LV==='PSE1'?V1:LV==='PSE2'?V2:ALLV;
  group('lv',[['PSE1','PSE1'],['PSE2','PSE2'],['ALL','PSE1 ou PSE2']],LV,x=>{LV=x});
  const cats=[];V.forEach(v=>{if(v.c&&!cats.includes(v.c))cats.push(v.c)});const none=V.some(v=>!v.c);
+ const CORD=['Protection et sécurité','Hygiène et asepsie','Bilans','Urgences vitales','Malaises et affections spécifiques','Traumatismes','Atteintes circonstancielles et environnementales','Relevage et brancardage'];cats.sort((x,y)=>{const i=CORD.indexOf(x),j=CORD.indexOf(y);return (i<0?99:i)-(j<0?99:j)});
  const copts=cats.map(c=>[c,c]);if(none)copts.push(['__none','Autres']);copts.push(['','Toutes']);
  if(!copts.some(o=>o[0]===CAT))CAT='';
  group('cat',copts,CAT,x=>{CAT=x});
