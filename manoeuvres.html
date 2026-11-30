@@ -43,7 +43,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 .opt{display:flex;gap:8px;align-items:center;margin:14px 0 6px;font-weight:600;font-size:.92rem;cursor:pointer}
 .opt input{width:20px;height:20px;accent-color:var(--acc)}
 .note{margin:10px 0 0;font-size:.68rem;font-style:italic;color:var(--mut);line-height:1.35}
-.cnt{margin:14px 0 4px;font-weight:700;color:var(--mut);font-size:.95rem}
+.cnt{margin:18px 0 6px;padding:10px 14px;background:var(--accs);border-left:6px solid var(--or);border-radius:10px;color:var(--ink);font-weight:800;font-size:1.1rem}
 h2{font-size:1rem;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 h2 i{font-style:normal;background:var(--acc);color:var(--accfg);border-radius:999px;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;padding:0 6px}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -96,7 +96,7 @@ function render(){
  group('mat',[['oui','Avec'],['non','Sans'],['','Tous']],MAT,x=>{MAT=x});
  $('srcl').href=SRC[LV];$('srcl').textContent='Playlist YouTube '+LV+' de la Protection Civile\u00a0↗';
  const L=V.filter(v=>v.n<=N&&(!CAT||(CAT==='__none'?!v.c:v.c===CAT))&&(!MAT||v.m===MAT));
- $('cnt').textContent=L.length+' manœuvre'+(L.length>1?'s':'')+' '+LV+' possible'+(L.length>1?'s':'')+' avec '+N+' secouriste'+(N>1?'s':'');
+ $('cnt').textContent=L.length+' manœuvre'+(L.length>1?'s':'')+' possible'+(L.length>1?'s':'')+' avec ces critères';
  const out=$('out');out.replaceChildren();
  if(!L.length){out.append(el('div','empty','Aucune manœuvre ne correspond à ces critères.'));return}
  for(let k=1;k<=6;k++){const g=L.filter(v=>v.n===k);if(!g.length)continue;
