@@ -48,6 +48,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 .opt input{width:20px;height:20px;accent-color:var(--acc)}
 .note a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .note+.note{margin-top:6px}
+.ast{color:var(--acc);font-weight:800;text-decoration:none;padding:4px 6px;margin:-4px 0 -4px 1px;cursor:pointer;border-radius:6px}.ast:hover,.ast:focus-visible{background:var(--accs);text-decoration:underline}
+.note{scroll-margin-top:16px;transition:background .3s}.note.flash{background:var(--accs);outline:2px solid var(--or);outline-offset:3px;border-radius:6px}
 .note{margin:18px 0 0;font-size:.68rem;font-style:italic;color:var(--mut);line-height:1.35}
 .cnt{margin:18px 0 6px;padding:10px 14px;background:var(--accs);border-left:6px solid var(--or);border-radius:10px;color:var(--ink);font-weight:800;font-size:1.1rem}
 h2{font-size:1.05rem;margin:18px 0 8px;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -71,17 +73,17 @@ li a span img{width:80px;height:45px;object-fit:cover;border-radius:6px;border:1
 <p class="sub">Choisis le nombre de secouristes dont tu disposes&nbsp;: la liste des manœuvres possibles s’affiche. Touche une manœuvre pour voir la vidéo.</p>
 <div class="lbl">Niveau</div>
 <div class="lv" id="lv" role="group" aria-label="Niveau"></div>
-<div class="lbl">Nombre de secouristes*</div>
+<div class="lbl">Nombre de secouristes<a class="ast" href="#n1" data-n="n1" aria-label="Voir la note *">*</a></div>
 <div class="nums" id="nums" role="group" aria-label="Nombre de secouristes"></div>
-<div class="lbl t">Catégorie**</div>
+<div class="lbl t">Catégorie<a class="ast" href="#n2" data-n="n2" aria-label="Voir la note **">**</a></div>
 <div class="chips" id="cat" role="group" aria-label="Catégorie"></div>
 <div class="lbl t">Matériel</div>
 <div class="chips" id="mat" role="group" aria-label="Matériel"></div>
 <div class="cnt" id="cnt" aria-live="polite"></div>
 <div class="rnd" id="rnd"></div>
 <div id="out"></div>
-<p class="note">* Le nombre de secouristes tel que décompté dans cet outil correspond au nombre de secouristes qui participent à la manœuvre dans la vidéo Protection civile dédiée. Cela n’inclut pas les secouristes qui apparaissent juste avec leur petit carnet pour dire qu’ils font le bilan. Le décompte n’inclut pas non plus les victimes/plastrons.</p>
-<p class="note">** Les catégories distinguées ici correspondent aux chapitres des <a href="https://drloser123.github.io/referentiel-pse/#" target="_blank" rel="noopener">Références techniques nationales PSE</a>.</p>
+<p class="note" id="n1">* Le nombre de secouristes tel que décompté dans cet outil correspond au nombre de secouristes qui participent à la manœuvre dans la vidéo Protection civile dédiée. Cela n’inclut pas les secouristes qui apparaissent juste avec leur petit carnet pour dire qu’ils font le bilan. Le décompte n’inclut pas non plus les victimes/plastrons.</p>
+<p class="note" id="n2">** Les catégories distinguées ici correspondent aux chapitres des <a href="https://drloser123.github.io/referentiel-pse/#" target="_blank" rel="noopener">Références techniques nationales PSE</a>.</p>
 <p class="src" id="src"></p>
 </main>
 <script>
@@ -123,5 +125,6 @@ function render(){
 }
 render();
 </script>
+<script>document.querySelectorAll('.ast').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const n=document.getElementById(a.dataset.n);if(!n)return;n.scrollIntoView({behavior:'smooth',block:'center'});n.classList.add('flash');setTimeout(()=>n.classList.remove('flash'),2200)}));</script>
 </body>
 </html>
