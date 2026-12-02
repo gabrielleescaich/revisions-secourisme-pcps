@@ -20,9 +20,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;width:100%}
 .top .pill{padding:4px 10px;white-space:nowrap}
 .top .opts button{font-size:.82rem;min-height:36px;padding:5px 10px;white-space:nowrap}
+.chs{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 14px}.chs button{flex:1 1 0;min-width:0;min-height:48px;padding:6px 4px;font-size:.95rem;line-height:1.15;overflow-wrap:normal;hyphens:none;border:2px solid var(--fg);border-radius:12px;background:var(--card);color:var(--fg);font-weight:700}.chs button[aria-checked=true]{background:var(--fg);color:var(--bg);box-shadow:inset 0 -4px 0 var(--acc)}
+@media (max-width:640px){.chs button{font-size:.78rem;border-radius:10px}}
+@media (max-width:380px){.chs{gap:4px}.chs button{font-size:.72rem;padding:6px 2px}}
+@media (max-width:350px){.chs button{font-size:.64rem;padding:6px 1px}}
+.top .pill{order:1}.top .opts button{order:2}.gauge{order:3;flex:1 0 100%;display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.gauge-row{display:grid;grid-template-columns:78px 1fr 58px;align-items:center;gap:10px;font-size:.85rem;font-weight:700}.gauge-row .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.gauge-row .fl{height:100%;border-radius:7px;transition:width .3s}.gauge-row .v{text-align:right;font-variant-numeric:tabular-nums}
+.gauge-row.y{color:var(--ok)}.gauge-row.y .fl{background:var(--ok)}.gauge-row.n{color:var(--ko)}.gauge-row.n .fl{background:var(--ko)}
 .top .chr{order:5;flex:1 0 100%;display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem}
 .top .chr select{font:inherit;font-weight:700;padding:6px 10px;min-height:38px;border:2px solid var(--fg);border-radius:10px;background:var(--card);color:var(--fg)}
-@media (max-width:640px){.top{gap:8px}.top .score{display:flex;flex:1 0 100%;gap:6px}.top .pill{flex:1 1 0;text-align:center;font-size:.8rem;padding:4px 4px}.top .opts button{flex:1 1 0;font-size:.82rem;padding:5px 6px;min-height:38px}}
+@media (max-width:640px){.top{gap:6px}.top .pill{font-size:.76rem;padding:4px 8px}.top .opts button{font-size:.76rem;padding:4px 8px;min-height:36px}}
 .score{display:contents}
 .pill{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums}
 .pill.ok{color:var(--ok);border-color:var(--ok)}.pill.ko{color:var(--ko);border-color:var(--ko)}
@@ -87,11 +94,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
  <p class="intro">Pioche un matériel au hasard, trouve quand on l'utilise puis vérifie.</p>
  <h2 class="lbl" id="lbl">Choisis le type de matériel</h2>
  <div class="tabs" id="tabs" role="tablist" aria-labelledby="lbl"></div>
+ <h2 class="lbl" id="clbl">Chronomètre</h2>
+ <div class="chs" id="chs" role="radiogroup" aria-labelledby="clbl"><button type="button" role="radio" data-v="0" aria-checked="true">Sans chrono</button><button type="button" role="radio" data-v="15" aria-checked="false">15 secondes</button><button type="button" role="radio" data-v="30" aria-checked="false">30 secondes</button><button type="button" role="radio" data-v="45" aria-checked="false">45 secondes</button><button type="button" role="radio" data-v="60" aria-checked="false">1 minute</button></div>
  <div class="stage" id="stage">
   <button class="draw" id="draw">Piocher un matériel</button>
   <div class="top">
-   <div class="score" aria-live="polite"><span class="pill" id="pg"></span><span class="pill ok" id="sok"></span><span class="pill ko" id="sko"></span></div>
-   <div class="opts"><label class="chr">Chrono&nbsp;: <select id="chs"><option value="0">Sans chrono</option><option value="15">15 secondes</option><option value="30">30 secondes</option><option value="45">45 secondes</option><option value="60">1 minute</option></select></label><button id="miss">Revoir les ratés</button><button id="rst">Recommencer</button></div>
+   <div class="score" aria-live="polite"><span class="pill" id="pg"></span><div class="gauge" id="gauge"></div></div>
+   <div class="opts"><button id="miss">Revoir les ratés</button><button id="rst">Recommencer</button></div>
   </div>
   <article class="sheet" id="sheet" hidden>
    <div class="ring" id="ring" hidden><svg viewBox="0 0 46 46"><circle class="bgc" cx="23" cy="23" r="19"/><circle class="fg" id="rfg" cx="23" cy="23" r="19" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg><span id="rnum">15</span></div>
@@ -123,14 +132,15 @@ function tabs(){const b=$('tabs');b.innerHTML='';TABS.forEach((t,i)=>{const x=do
 function photos(){const f=$('fig');f.innerHTML='';TABS[T].im.forEach(([d,alt])=>{const im=document.createElement('img');im.src='data:image/jpeg;base64,'+d;im.alt=alt;f.appendChild(im)});f.hidden=!TABS[T].im.length}
 function pick(t){stopT();T=t;if(!ST[t])fresh(t,false);G=ST[t];tabs();view()}
 function counts(){const v=Object.values(G.res);return [v.filter(x=>x===1).length,v.filter(x=>x===0).length]}
-function stats(){const [ok,ko]=counts();$('pg').textContent='Piochés '+G.order.length+' / '+G.total;$('sok').textContent='Réussis '+ok;$('sko').textContent='À revoir '+ko;$('miss').disabled=!ko;
+function stats(){const [ok,ko]=counts();$('pg').textContent='Piochés '+G.order.length+' / '+G.total;{const t=G.total||1,row=(c,l,v)=>'<div class="gauge-row '+c+'"><span>'+l+'</span><div class="tr"><div class="fl" style="width:'+(100*v/t)+'%"></div></div><span class="v">'+v+' / '+G.total+'</span></div>';$('gauge').innerHTML=row('y','Réussis',ok)+row('n','À revoir',ko)}$('miss').disabled=!ko;
  $('hist').hidden=!G.order.length;const c=$('chips');c.innerHTML='';G.order.slice().reverse().forEach(i=>{const s=document.createElement('span');s.className='chip '+(G.res[i]===1?'ok':G.res[i]===0?'ko':'');s.textContent=(G.res[i]===1?'✓ ':G.res[i]===0?'✗ ':'… ')+ITEMS[i].n;c.appendChild(s)})}
 function show(w){G.view=w;$('draw').hidden=w!=='bag';$('sheet').hidden=w!=='sheet';$('end').hidden=w!=='end'}
 function fill(){const it=ITEMS[G.cur];$('nm').textContent=it.n;{const a=$('alt');a.textContent=it.f.join(' · ');a.hidden=!it.f.length}$('rev').hidden=false;$('back').hidden=true;$('q2').hidden=false;
  const ul=$('ans');ul.innerHTML='';it.a.forEach(([t,p,a0,a1,rm,cd])=>{const li=document.createElement('li');let a;if(p){a=document.createElement('a');a.className='lk';a.href=REF+'#'+cd;a.target='_blank';a.rel='noopener';a.title='Ouvrir la fiche '+cd+' sur le site des Références techniques nationales PSE'}else a=document.createElement('span');a.textContent=t;li.appendChild(a);ul.appendChild(li)})}
 function view(){stopT();stats();if(G.view==='sheet'){fill();show('sheet')}else if(G.view==='end'){endMsg();show('end')}else show('bag')}
+let CH=0;$('chs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CH=+b.dataset.v;$('chs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))});
 function stopT(){if(timer){cancelAnimationFrame(timer);timer=null}$('ring').hidden=true}
-function runT(){const S=(+$('chs').value||15)*1000;t0=performance.now();$('ring').hidden=false;$('ring').classList.remove('late');
+function runT(){const S=(CH||15)*1000;t0=performance.now();$('ring').hidden=false;$('ring').classList.remove('late');
  const f=$('rfg'),n=$('rnum');(function tick(now){const e=now-t0,l=Math.max(0,S-e);f.style.strokeDashoffset=String(119.4*(e/S>1?1:e/S));n.textContent=Math.ceil(l/1000);
   if(l<=0){$('ring').classList.add('late');n.textContent='0';timer=null;return}timer=requestAnimationFrame(tick)})(t0)}
 function draw(){if(!G.pool.length){end();return}
@@ -138,7 +148,7 @@ function draw(){if(!G.pool.length){end();return}
  setTimeout(()=>{b.disabled=false;if(g!==G||G.view!=='bag')return;G.cur=G.pool.pop();G.order.push(G.cur);
   $('sheet').style.setProperty('--tilt',(Math.random()*4-2).toFixed(1)+'deg');fill();show('sheet');
   const sh=$('sheet');sh.style.animation='none';void sh.offsetWidth;sh.style.animation='';
-  stopT();if(+$('chs').value)runT();stats();sh.scrollIntoView({behavior:'smooth',block:'nearest'});},matchMedia('(prefers-reduced-motion:reduce)').matches?0:550)}
+  stopT();if(CH)runT();stats();sh.scrollIntoView({behavior:'smooth',block:'nearest'});},matchMedia('(prefers-reduced-motion:reduce)').matches?0:550)}
 function reveal(){stopT();$('rev').hidden=true;$('q2').hidden=true;$('back').hidden=false}
 function grade(v){G.res[G.cur]=v;stats();if(G.pool.length){show('bag');stopT()}else end()}
 function endMsg(){const [ok,ko]=counts();$('et').textContent='Plus rien à piocher ! '+ok+' réussi'+(ok>1?'s':'')+', '+ko+' à revoir';$('ep').textContent=ko?'Tu peux repiocher uniquement les matériels ratés.':'Bravo, tout est maîtrisé.';$('e1').disabled=!ko}
