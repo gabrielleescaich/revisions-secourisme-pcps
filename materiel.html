@@ -50,6 +50,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .src{margin:18px 0 8px;text-align:left;font-size:.8rem;color:var(--mut);line-height:1.4}.src a{color:var(--mut);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}.src a:hover{text-decoration-thickness:3px}
 .tabs button{font-size:.78rem;min-height:34px;padding:4px 9px}
 .bt{font-size:1.2rem;margin:0 0 12px;color:var(--ink);text-align:center}
+.gauge-row{display:grid;grid-template-columns:58px 1fr 54px;align-items:center;gap:8px;font-size:.82rem;font-weight:600;margin:6px 10px 0}.gauge-row .tr{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.gauge-row .fl{height:100%;border-radius:6px;transition:width .3s}.gauge-row.y{color:var(--ok)}.gauge-row.y .fl{background:var(--ok)}.gauge-row.n{color:var(--bad)}.gauge-row.n .fl{background:var(--bad)}.gauge-row .v{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body><style>:root{padding-top:24px!important}.home-tab{position:absolute;top:0;left:max(0px,env(safe-area-inset-left,0px));z-index:30;display:inline-block;padding:3px 10px 4px;font:700 .75rem/1.2 Barlow,system-ui,sans-serif;text-decoration:none;color:#0b4f9e;background:#fff;border:2px solid #f7931e;border-top:0;border-radius:0 0 8px 8px;box-shadow:0 2px 4px rgba(0,0,0,.15)}.home-tab:hover,.home-tab:focus-visible{background:#f7931e;color:#14233b}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .home-tab{background:#172236;color:#8fbaf5}}:root[data-theme="dark"] .home-tab{background:#172236;color:#8fbaf5}</style><a class="home-tab" href="index.html">← Accueil</a>
@@ -58,7 +59,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <p class="sub">Touche une étiquette, puis la pochette ou le filet où elle se range (sur la photo ou dans la liste). Sur ordinateur, tu peux aussi les glisser.</p>
 <div class="tabs" id="tabs"></div>
 <div class="lay"><div id="v"></div>
-<div class="dock"><div class="bank" id="bank"></div><div id="msg"></div><div class="bk-tb"><button id="chk">Vérifier</button><button id="rev">Tout révéler</button><button id="rst">Recommencer</button></div></div></div>
+<div class="dock"><div class="bank" id="bank"></div><div id="gauge"></div><div id="msg"></div><div class="bk-tb"><button id="chk">Vérifier</button><button id="rev">Tout révéler</button><button id="rst">Recommencer</button></div></div></div>
 <p class="src">Source : <a href="https://drloser123.github.io/verif-materiel/" target="_blank" rel="noopener">Fiches de vérification du matériel VPS Magenta (août 2021), VL Valmy (mai 2022) et Lot A (avril 2023)&nbsp;↗</a></p>
 </main>
 <script>
@@ -103,11 +104,14 @@ function render(){
  const bank=$('bank');bank.innerHTML='';const rest=T.order.map(i=>T.items[i]).filter(i=>!i.at);
  if(!rest.length)bank.append(el('span','','Toutes les étiquettes sont placées.'));rest.forEach(i=>bank.append(chip(i)));
  document.querySelectorAll('.zr,.card').forEach(x=>x.classList.toggle('hl',!!sel));
+ const tot=T.items.length,gy=T.items.filter(i=>i.st===1&&!i.rv).length,gn=T.items.filter(i=>i.st===2).length;
+ const gr=(c,l,v)=>'<div class="gauge-row '+c+'"><span>'+l+'</span><div class="tr"><div class="fl" style="width:'+(tot?100*v/tot:0)+'%"></div></div><span class="v">'+v+' / '+tot+'</span></div>';
+ $('gauge').innerHTML=gr('y','Réussi',gy)+gr('n','Raté',gn);
 }
-$('chk').onclick=()=>{const T=STS[cur];let ok=0,un=0;T.items.forEach(i=>{if(i.at){i.st=i.at===i.z?1:2;if(i.st===1)ok++}else un++});
- render();$('msg').textContent=ok+' / '+T.items.length+' bien placées'+(un?' ('+un+' à placer)':'')};
-$('rev').onclick=()=>{STS[cur].items.forEach(i=>{i.at=i.z;i.st=1});sel=null;render();$('msg').textContent='Réponses affichées'};
-$('rst').onclick=()=>{const T=STS[cur];T.items.forEach(i=>{i.at=null;i.st=0});T.order=shuf(T.items.map((_,i)=>i));sel=null;$('msg').textContent='';render()};
+$('chk').onclick=()=>{const T=STS[cur];let ok=0,un=0;T.items.forEach(i=>{if(i.at){i.st=i.at===i.z?1:2;i.rv=false;if(i.st===1)ok++}else un++});
+ render();$('msg').textContent=un?un+' à placer':'Tout est placé'};
+$('rev').onclick=()=>{STS[cur].items.forEach(i=>{i.at=i.z;i.st=1;i.rv=true});sel=null;render();$('msg').textContent='Réponses affichées'};
+$('rst').onclick=()=>{const T=STS[cur];T.items.forEach(i=>{i.at=null;i.st=0;i.rv=false});T.order=shuf(T.items.map((_,i)=>i));sel=null;$('msg').textContent='';render()};
 render();
 </script>
 

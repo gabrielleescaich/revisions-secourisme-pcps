@@ -126,7 +126,7 @@ function tabs(){const b=$('tabs');b.innerHTML='';TABS.forEach((t,i)=>{const x=do
 function photos(){const f=$('fig');f.innerHTML='';TABS[T].im.forEach(([d,alt])=>{const im=document.createElement('img');im.src='data:image/jpeg;base64,'+d;im.alt=alt;f.appendChild(im)});f.hidden=!TABS[T].im.length}
 function pick(t){stopT();T=t;if(!ST[t])fresh(t,false);G=ST[t];tabs();view()}
 function counts(){const v=Object.values(G.res);return [v.filter(x=>x===1).length,v.filter(x=>x===0).length]}
-function stats(){const [ok,ko]=counts();$('pg').textContent='Piochés '+G.order.length+' / '+G.total;{const t=G.total||1,row=(c,l,v)=>'<div class="gauge-row '+c+'"><span>'+l+'</span><div class="tr"><div class="fl" style="width:'+(100*v/t)+'%"></div></div><span class="v">'+v+' / '+G.total+'</span></div>';$('gauge').innerHTML=row('y','Réussis',ok)+row('n','À revoir',ko)}$('miss').disabled=!ko;
+function stats(){const [ok,ko]=counts();$('pg').textContent='Piochés '+G.order.length+' / '+G.total;{const t=G.total||1,row=(c,l,v)=>'<div class="gauge-row '+c+'"><span>'+l+'</span><div class="tr"><div class="fl" style="width:'+(100*v/t)+'%"></div></div><span class="v">'+v+' / '+G.total+'</span></div>';$('gauge').innerHTML=row('y','Réussi',ok)+row('n','Raté',ko)}$('miss').disabled=!ko;
 }
 function show(w){G.view=w;$('draw').hidden=w!=='bag';$('sheet').hidden=w!=='sheet';$('end').hidden=w!=='end'}
 function fill(){const it=ITEMS[G.cur];$('nm').textContent=it.n;{const a=$('alt');a.textContent=it.f.join(' · ');a.hidden=!it.f.length}$('rev').hidden=false;$('back').hidden=true;$('q2').hidden=false;
