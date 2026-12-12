@@ -80,19 +80,22 @@ const DR=[
 {n:"Kéta / MXE / PCP",app:"« K », Special K, drogue à poney/cheval ; Mesket (MXE), Angeldust (PCP)",delai:"Quelques minutes ; durée 40 min à 4 h",signes:"Dissociation, hallucinations, panique, sensation de paralysie",agg:"Kéta : overdoses très rares, toxicité chronique rénale et urinaire ; MXE : arrêt respiratoire",ant:"Aucun antidote spécifique ; prise en charge symptomatique"},
 {n:"Cannabinoïdes de synthèse",app:"Spice, PTC, Buddha Blue, HHC, THCP, JWH-018, UR-144…",delai:"Très variable : de quelques minutes à quelques heures",signes:"Troubles psychiatriques (paranoïa…), convulsions, coma, troubles du rythme",agg:"Bien plus concentré que le cannabis classique : troubles du rythme cardiaque et/ou équivalent d’infarctus",ant:"Aucun antidote spécifique ; prise en charge symptomatique"}
 ];
-const LAB={app:'Appellations',delai:'Délai d’action',signes:'Signes',agg:'Aggravation',ant:'Antidote'};
-const CATS=[{k:'app',tab:'Appellations',q:'Relie chaque produit à ses appellations.'},{k:'signes',tab:'Signes',q:'Relie chaque produit aux signes que présente la victime.'},{k:'delai',tab:'Délai d’action',q:'Relie chaque produit à son délai d’action et à sa durée.'},{k:'agg',tab:'Aggravation',q:'Relie chaque produit à son mode d’aggravation.'},{k:'ant',tab:'Antidote',q:'Relie chaque produit à son antidote (ou à l’absence d’antidote) : plusieurs produits peuvent avoir la même réponse.'},{k:'mix',tab:'Mélanges',q:'Relie chaque produit à la caractéristique qui lui correspond (la rubrique est indiquée sur chaque carte).'}];
+const MIX=[
+{n:"Speed ball",t:"Cocaïne + héroïne ou amphétamines + fentanyl"},
+{n:"Cannabis + cocaïne",t:"Cigarettes de cannabis trempées dans de la cocaïne"},
+{n:"Cocaïne + alcool",t:"Potentialisation ++ du risque cardiaque (formation de cocaéthylène)"},
+{n:"Opiacés + PCP ou BZD",t:"Risque +++ d’arrêt respiratoire"},
+{n:"Chemsex",t:"Stimulation psychique et sexuelle + désinhibition : cocaïne + cathinones + viagra/poppers + kétamine + GHB/GBL"}
+];
+const CATS=[{k:'app',tab:'Appellations',q:'Relie chaque produit à ses appellations.'},{k:'signes',tab:'Signes',q:'Relie chaque produit aux signes que présente la victime.'},{k:'delai',tab:'Délai d’action',q:'Relie chaque produit à son délai d’action et à sa durée.'},{k:'agg',tab:'Aggravation',q:'Relie chaque produit à son mode d’aggravation.'},{k:'ant',tab:'Antidote',q:'Relie chaque produit à son antidote (ou à l’absence d’antidote) : plusieurs produits peuvent avoir la même réponse.'},{k:'mix',tab:'Mélanges',q:'Relie chaque mélange à sa composition ou à ses effets.'}];
 const COL=['#1f5fbf','#d62828','#2e8b57','#f7931e','#8b5cf6','#0f9aa8','#be185d'];
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function build(ci){
   const k=CATS[ci].k;
-  const items=DR.map((d,i)=>{
-    if(k!=='mix')return{d:i,t:d[k]};
-    const ks=['app','delai','signes','agg'].concat(d.ant&&!/^Aucun/.test(d.ant)?['ant']:[]);const kk=ks[Math.floor(Math.random()*ks.length)];
-    return{d:i,t:d[kk],c:LAB[kk]};
-  });
-  return{right:shuf(items),tgt:items.map(x=>x.t),link:{},res:{},rv:{}};
+  const src=k==='mix'?MIX:DR,key=k==='mix'?'t':k;
+  const items=src.map((d,i)=>({d:i,t:d[key]}));
+  return{L:src.map(d=>d.n),right:shuf(items),tgt:items.map(x=>x.t),link:{},res:{},rv:{}};
 }
 const ST=CATS.map(()=>null);
 let cur=0,selL=null,selR=null;
@@ -122,11 +125,11 @@ function render(){
   CATS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c.tab;b.className=i===cur?'on':'';b.onclick=()=>{cur=i;selL=selR=null;$('msg').textContent='';render()};tb.appendChild(b)});
   $('q').textContent=C.q;
   const cl=$('cl'),cr=$('cr');cl.innerHTML='';cr.innerHTML='';
-  DR.forEach((d,l)=>{
+  st.L.forEach((n,l)=>{
     const b=document.createElement('button');b.type='button';
     const r=st.link[l];
     b.className='card dr'+(r!==undefined?' lk':'')+(selL===l?' sel':'')+(st.res[l]?' '+st.res[l]:'');
-    b.style.setProperty('--c',COL[l]);b.textContent=d.n;b.onclick=()=>clickL(l);cl.appendChild(b);
+    b.style.setProperty('--c',COL[l]);b.textContent=n;b.onclick=()=>clickL(l);cl.appendChild(b);
   });
   st.right.forEach((it,r)=>{
     const b=document.createElement('button');b.type='button';
@@ -136,7 +139,7 @@ function render(){
     if(it.c){const g=document.createElement('span');g.className='tg';g.textContent=it.c;b.appendChild(g)}
     b.appendChild(document.createTextNode(it.t));b.onclick=()=>clickR(r);cr.appendChild(b);
   });
-  const tot=DR.length,cnt=v=>Object.keys(st.res).filter(l=>st.res[l]===v&&!st.rv[l]).length;
+  const tot=st.L.length,cnt=v=>Object.keys(st.res).filter(l=>st.res[l]===v&&!st.rv[l]).length;
   const gr=(c,lb,n)=>'<div class="gauge-row '+c+'"><span>'+lb+'</span><div class="tr"><div class="fl" style="width:'+100*n/tot+'%"></div></div><span class="v">'+n+' / '+tot+'</span></div>';
   $('gauge').innerHTML=gr('y','Réussi',cnt('ok'))+gr('n','Raté',cnt('ko'));
   lines();
@@ -154,14 +157,14 @@ function lines(){
 }
 $('chk').onclick=()=>{
   const st=stt();let un=0,bad=0;
-  DR.forEach((d,l)=>{const r=st.link[l];if(r===undefined){un++;delete st.res[l];return}st.rv[l]=false;st.res[l]=st.right[r].t===st.tgt[l]?'ok':'ko';if(st.res[l]==='ko')bad++});
+  st.L.forEach((n,l)=>{const r=st.link[l];if(r===undefined){un++;delete st.res[l];return}st.rv[l]=false;st.res[l]=st.right[r].t===st.tgt[l]?'ok':'ko';if(st.res[l]==='ko')bad++});
   render();
   $('msg').textContent=un?'Il reste '+un+' produit'+(un>1?'s':'')+' à relier.':bad?'Corrige les liens en rouge (touche une carte pour le défaire).':'Bravo, tout est correct !';
   $('msg').style.color=!un&&!bad?'var(--ok)':'var(--ink)';
 };
 $('ans').onclick=()=>{
   const st=stt();st.link={};st.res={};st.rv={};
-  const used=new Set();DR.forEach((d,l)=>{const r=st.right.findIndex((x,j)=>!used.has(j)&&x.t===st.tgt[l]);used.add(r);st.link[l]=r;st.res[l]='ok';st.rv[l]=true});
+  const used=new Set();st.L.forEach((n,l)=>{const r=st.right.findIndex((x,j)=>!used.has(j)&&x.t===st.tgt[l]);used.add(r);st.link[l]=r;st.res[l]='ok';st.rv[l]=true});
   selL=selR=null;render();$('msg').textContent='Réponses affichées';$('msg').style.color='var(--ink)';
 };
 $('rst').onclick=()=>{ST[cur]=build(cur);selL=selR=null;$('msg').textContent='';render()};
