@@ -31,6 +31,7 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
 .gauge-row{display:grid;grid-template-columns:72px 1fr 64px;align-items:center;gap:10px;font-size:.85rem;font-weight:600;margin-top:8px}.gauge-row .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.gauge-row .fl{height:100%;border-radius:7px;transition:width .3s}.gauge-row.y{color:var(--ok)}.gauge-row.y .fl{background:var(--ok)}.gauge-row.n{color:var(--bad)}.gauge-row.n .fl{background:var(--bad)}.gauge-row .v{text-align:right;font-variant-numeric:tabular-nums}
 #msg{font-weight:700;font-size:.9rem;margin-top:6px;min-height:1.2em}
 .q{font-weight:700;margin:0 0 10px}
+.board.multi{grid-template-columns:minmax(0,1fr);row-gap:10px}.board.multi #ln{display:none}.board.multi #cr{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.board.multi #cr .card{width:auto;max-width:100%;padding:6px 12px;border-radius:999px;border-left-width:7px}.board.multi #cl{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;position:sticky;top:calc(var(--tt,0px) + env(safe-area-inset-top,0px));z-index:4;padding:6px 0;background:var(--bg);border-bottom:1px solid var(--line)}.board.multi #cl .card{width:auto;flex:1 1 104px;min-height:40px;padding:4px 6px;font-size:.82rem;line-height:1.15;text-align:center;align-items:center}@media (max-width:560px){.board.multi #cl{gap:4px;padding:4px 0}.board.multi #cl .card{flex:1 1 28%;min-height:36px;padding:3px 4px;font-size:.72rem}}.board.multi #cl .card.sel{outline-offset:0}
 .board{position:relative;display:grid;grid-template-columns:minmax(0,32fr) minmax(0,68fr);column-gap:40px;align-items:stretch}
 .col{display:grid;grid-auto-rows:1fr;gap:8px}
 .card{display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;width:100%;padding:8px 10px;background:var(--surf);border:2px solid var(--line);border-left:7px solid var(--c,var(--line));border-radius:10px;font-size:.9rem;line-height:1.25}
@@ -54,7 +55,7 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
 
 <main>
 <h1>Relier les drogues</h1>
-<p class="sub">Touche un produit, puis la caractéristique qui lui correspond : un trait les relie. Touche une carte reliée pour défaire le lien.</p>
+<p class="sub">Touche un produit, puis la caractéristique qui lui correspond. Touche une carte reliée pour défaire le lien.</p>
 <div class="lbl">Ce qu’il faut relier</div>
 <div class="tabs" id="tabs"></div>
 <div class="top">
@@ -138,6 +139,8 @@ function render(){
   const tb=$('tabs');tb.innerHTML='';
   CATS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c.tab;b.className=i===cur?'on':'';b.onclick=()=>{cur=i;selL=selR=null;$('msg').textContent='';render()};tb.appendChild(b)});
   $('q').textContent=C.q;
+  $('board').classList.toggle('multi',!!st.multi);
+  {const tp=document.querySelector('.top');if(tp)document.documentElement.style.setProperty('--tt',tp.offsetHeight+'px')}
   const cl=$('cl'),cr=$('cr');cl.innerHTML='';cr.innerHTML='';
   st.L.forEach((n,l)=>{
     const b=document.createElement('button');b.type='button';
@@ -152,6 +155,7 @@ function render(){
     b.className='card'+(l!==null?' lk':'')+(selR===r?' sel':'')+(rs?' '+rs:'');
     if(l!==null)b.style.setProperty('--c',COL[l]);
     if(it.c){const g=document.createElement('span');g.className='tg';g.textContent=it.c;b.appendChild(g)}
+    if(st.multi&&l!==null){const g=document.createElement('span');g.className='tg';g.textContent=st.L[l];b.appendChild(g)}
     b.appendChild(document.createTextNode(it.t));b.onclick=()=>clickR(r);cr.appendChild(b);
   });
   const tot=st.multi?st.right.length:st.L.length,cnt=v=>Object.keys(st.res).filter(l=>st.res[l]===v&&!st.rv[l]).length;
