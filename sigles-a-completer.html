@@ -200,9 +200,9 @@ ok.onclick=function(){
   function fail(why){ if(done)return;done=true;ok.disabled=false;mail(txt);say('L’envoi direct n’a pas fonctionné'+(why?' ('+String(why).slice(0,160)+')':'')+'. Envoie ton message avec ta messagerie ou copie-le, à '+TO+'.','er')}
   var tm=setTimeout(function(){fail('délai dépassé')},15000);
   try{
-    fetch('https://formsubmit.co/ajax/'+TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Suggestion / erreur - '+game(),_template:'table',Jeu:game(),Message:txt,Page:location.href})})
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:'86b79092-76d1-4ece-808e-bbd550e440f3',subject:'Suggestion / erreur - '+game(),from_name:'Jeux de secourisme',Jeu:game(),message:txt,Page:location.href})})
     .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}},function(){return {ok:r.ok,j:{}}})})
-    .then(function(x){clearTimeout(tm);if(done)return;if(x.ok&&x.j&&String(x.j.success)!=='false'){done=true;ok.disabled=false;ta.value='';say('Merci ! Ton message a bien été envoyé.','ok');setTimeout(close,2200)}else{clearTimeout(tm);fail((x.j&&x.j.message)||('erreur '+(x.ok?'':'réseau ou serveur')))}})
+    .then(function(x){clearTimeout(tm);if(done)return;if(x.ok&&x.j&&x.j.success===true){done=true;ok.disabled=false;ta.value='';say('Merci ! Ton message a bien été envoyé.','ok');setTimeout(close,2200)}else{clearTimeout(tm);fail((x.j&&x.j.message)||('erreur '+(x.ok?'':'réseau ou serveur')))}})
     .catch(function(e){clearTimeout(tm);fail('service injoignable depuis cette page')});
   }catch(e){clearTimeout(tm);fail()}
 };
