@@ -124,5 +124,72 @@ function fit(){const L=[...document.querySelectorAll('.line')];let m=16;L.forEac
 addEventListener('resize',fit);
 fit();
 </script>
+<!--fb-->
+<style>
+#fb-tab{position:absolute;top:0;right:max(0px,env(safe-area-inset-right,0px));z-index:30;display:block;box-sizing:border-box;width:auto;max-width:min(400px,calc(100vw - 130px));margin:0;padding:4px 10px 5px;font:700 .75rem/1.2 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;color:#fff;background:#0b4f9e;border:2px solid #f7931e;border-top:0;border-radius:0 0 8px 8px;box-shadow:0 2px 4px rgba(0,0,0,.15);cursor:pointer}
+#fb-tab:hover,#fb-tab:focus-visible{background:#f7931e;color:#14233b}@media (prefers-color-scheme:dark){#fb-tab{background:#123a70}#fb-tab:hover,#fb-tab:focus-visible{background:#f7931e;color:#14233b}}:root[data-theme="dark"] #fb-tab{background:#123a70}
+@media (max-width:560px){:root{padding-top:calc(46px + env(safe-area-inset-top,0px))!important}}
+#fb-ov{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,40,.55);font:16px/1.4 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#fb-ov.on{display:flex}
+#fb-box{box-sizing:border-box;width:min(560px,100%);max-height:100%;overflow:auto;padding:18px;border-radius:12px;border-top:6px solid #f7931e;background:#fff;color:#14233b;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#fb-box *{box-sizing:border-box}
+#fb-box .fb-h{margin:0 0 4px;font-size:1.15rem;font-weight:800;line-height:1.25}
+#fb-box .fb-s{margin:0 0 10px;font-size:.88rem;color:#55627a}
+#fb-box textarea{display:block;width:100%;min-height:9em;margin:0;padding:10px;font-size:16px;line-height:1.4;font-family:inherit;color:#14233b;background:#fff;border:2px solid #c8d3e4;border-radius:8px;resize:vertical}
+#fb-box textarea:focus{outline:none;border-color:#0b4f9e}
+#fb-box .fb-r{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#fb-box button,#fb-box a.fb-b{display:inline-block;margin:0;padding:8px 16px;font-weight:700;font-size:.95rem;line-height:1.2;font-family:inherit;text-decoration:none;color:#14233b;background:#fff;border:2px solid #c8d3e4;border-radius:999px;cursor:pointer}
+#fb-box button.fb-p{color:#fff;background:#0b4f9e;border-color:#0b4f9e}
+#fb-box button[disabled]{opacity:.6;cursor:default}
+#fb-st{margin:10px 0 0;font-size:.9rem;font-weight:600;min-height:1.2em}
+#fb-st.ok{color:#1f7a4d}#fb-st.er{color:#b42318}
+@media (prefers-color-scheme:dark){#fb-box{background:#172236;color:#eaf0fa}#fb-box .fb-s{color:#9eabc2}#fb-box textarea{background:#0e1522;color:#eaf0fa;border-color:#2b3a55}#fb-box button,#fb-box a.fb-b{color:#eaf0fa;background:#172236;border-color:#2b3a55}#fb-box button.fb-p{color:#fff;background:#0b4f9e;border-color:#6ea2f5}#fb-st.ok{color:#5ad19a}#fb-st.er{color:#ff8a80}}
+:root[data-theme="dark"] #fb-box{background:#172236;color:#eaf0fa}:root[data-theme="dark"] #fb-box textarea{background:#0e1522;color:#eaf0fa;border-color:#2b3a55}
+</style>
+<button type="button" id="fb-tab">Faire une suggestion ou signaler une erreur</button>
+<div id="fb-ov" role="dialog" aria-modal="true" aria-labelledby="fb-h"><div id="fb-box">
+<p class="fb-h" id="fb-h">Faire une suggestion ou signaler une erreur</p>
+<p class="fb-s" id="fb-g"></p>
+<textarea id="fb-t" aria-label="Ton commentaire" placeholder="Écris ici ta suggestion, ou l’erreur que tu as repérée (avec la question concernée si possible)…"></textarea>
+<div class="fb-r"><button type="button" class="fb-p" id="fb-ok">Envoyer</button><button type="button" id="fb-no">Annuler</button></div>
+<div id="fb-st" aria-live="polite"></div>
+<div class="fb-r" id="fb-fb" hidden><a class="fb-b" id="fb-ml" href="#">Ouvrir ma messagerie</a><button type="button" id="fb-cp">Copier le message</button></div>
+</div></div>
+<script>
+(function(){
+var TO="gabrielle.escaich@gmail.com",$=function(i){return document.getElementById(i)},ov=$('fb-ov'),ta=$('fb-t'),st=$('fb-st'),ok=$('fb-ok');
+function game(){return (document.title||'Jeu').replace(/\s+/g,' ').trim()}
+function say(m,c){st.textContent=m;st.className=c||''}
+function open(){$('fb-g').textContent='Jeu : '+game();say('');$('fb-fb').hidden=true;ov.classList.add('on');setTimeout(function(){try{ta.focus()}catch(e){}},30)}
+function close(){ov.classList.remove('on')}
+function mail(txt){
+  var sub='Suggestion / erreur - '+game(),body=txt+'\n\n--\nJeu : '+game()+'\n'+location.href;
+  var u='mailto:'+TO+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.length>1500?body.slice(0,1500)+'\n[…message tronqué : utilise « Copier le message »]':body);
+  $('fb-ml').href=u;$('fb-fb').hidden=false;$('fb-ml').dataset.full=body;
+}
+$('fb-tab').onclick=open;$('fb-no').onclick=close;
+ov.addEventListener('click',function(e){if(e.target===ov)close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+$('fb-cp').onclick=function(){
+  var t=$('fb-ml').dataset.full||ta.value;
+  try{navigator.clipboard.writeText(t).then(function(){say('Message copié. Colle-le dans un e-mail à '+TO+'.','ok')},function(){ta.focus();ta.select();say('Sélectionne et copie le texte ci-dessus.','er')})}catch(e){ta.focus();ta.select();say('Sélectionne et copie le texte ci-dessus.','er')}
+};
+ok.onclick=function(){
+  var txt=ta.value.trim();
+  if(!txt){say('Écris d’abord ton commentaire.','er');ta.focus();return}
+  ok.disabled=true;say('Envoi en cours…');$('fb-fb').hidden=true;
+  var done=false;
+  function fail(){ if(done)return;done=true;ok.disabled=false;mail(txt);say('L’envoi direct n’a pas fonctionné. Envoie ton message avec ta messagerie ou copie-le, à '+TO+'.','er')}
+  var tm=setTimeout(fail,15000);
+  try{
+    fetch('https://formsubmit.co/ajax/'+TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Suggestion / erreur - '+game(),_template:'table',Jeu:game(),Message:txt,Page:location.href})})
+    .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}},function(){return {ok:r.ok,j:{}}})})
+    .then(function(x){clearTimeout(tm);if(done)return;if(x.ok&&x.j&&String(x.j.success)!=='false'){done=true;ok.disabled=false;ta.value='';say('Merci ! Ton message a bien été envoyé.','ok');setTimeout(close,2200)}else{clearTimeout(tm);fail()}})
+    .catch(function(){clearTimeout(tm);fail()});
+  }catch(e){clearTimeout(tm);fail()}
+};
+})();
+</script>
+<!--/fb-->
 </body>
 </html>

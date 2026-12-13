@@ -87,12 +87,19 @@ const MIX=[
 {n:"Opiacés + PCP ou BZD",t:"Risque +++ d’arrêt respiratoire"},
 {n:"Chemsex",t:"Stimulation psychique et sexuelle + désinhibition : cocaïne + cathinones + viagra/poppers + kétamine + GHB/GBL"}
 ];
-const CATS=[{k:'app',tab:'Appellations',q:'Relie chaque produit à ses appellations.'},{k:'signes',tab:'Signes',q:'Relie chaque produit aux signes que présente la victime.'},{k:'delai',tab:'Délai d’action',q:'Relie chaque produit à son délai d’action et à sa durée.'},{k:'agg',tab:'Aggravation',q:'Relie chaque produit à son mode d’aggravation.'},{k:'ant',tab:'Antidote',q:'Relie chaque produit à son antidote (ou à l’absence d’antidote) : plusieurs produits peuvent avoir la même réponse.'},{k:'mix',tab:'Mélanges',q:'Relie chaque mélange à sa composition ou à ses effets.'}];
+const MULTI={
+app:[["« C »","cécé","coco","blanche","neige","Caroline"],["Héroïne","Fentanyl","Autres agents et voies de prise (très nombreux)"],["3MMC","4MEC (NRG1…)","4MMC (méphédrone, M-cat, miaou)","PVP","« Sels de bain »","« Engrais »","« Bubble »"],["« G »","Liquid ecstasy (aucun rapport avec l’ecstasy)"],["« X »","XTC","Molly","MD"],["« K »","Special K","Drogue à poney / à cheval","Mesket (MXE)","Angeldust (PCP)"],["Spice","PTC","Buddha Blue","HHC","THCP","JWH-018","UR-144"]],
+signes:[["Agitation avec tremblements","Sueurs","Tachycardie","Palpitations"],["Coma calme","Aréactif","Myosis (pupilles rétrécies)","Cyanose","Apnée"],["Délire +++","Hyperthermie","Tremblements","Convulsions","Agitation"],["Coma calme","Bradypnée","Vomissements","Récupération en moins d’1 h si GHB"],["Mâchoire crispée","Trouble urinaire","Vertiges","Bouche sèche"],["Dissociation","Hallucinations","Panique","Sensation de paralysie"],["Troubles psychiatriques (paranoïa…)","Convulsions","Coma","Troubles du rythme"]],
+agg:[["Équivalent d’infarctus","Troubles du rythme cardiaque avec ACR","Pic de tension avec rupture d’anévrisme"],["Coma avec bradypnée","Apnée","Arrêt respiratoire"],["Coma avec convulsions","Hyperthermie +++"],["Coma hypotonique","Risque de vomissements"],["Hyperthermie","Insuffisance rénale et hépatique","Arrêt cardiaque (fibrillation ventriculaire, trouble du rythme)"],["Kéta : overdoses très rares","Kéta : toxicité chronique rénale et urinaire","MXE : arrêt respiratoire"],["Bien plus concentré que le cannabis classique","Troubles du rythme cardiaque","Équivalent d’infarctus"]]
+};
+
+const CATS=[{k:'app',tab:'Appellations',q:'Touche un produit, puis chacune de ses appellations.'},{k:'signes',tab:'Signes',q:'Touche un produit, puis chacun des signes que présente la victime.'},{k:'delai',tab:'Délai d’action',q:'Relie chaque produit à son délai d’action et à sa durée.'},{k:'agg',tab:'Aggravation',q:'Touche un produit, puis chacun de ses modes d’aggravation.'},{k:'ant',tab:'Antidote',q:'Relie chaque produit à son antidote (ou à l’absence d’antidote) : plusieurs produits peuvent avoir la même réponse.'},{k:'mix',tab:'Mélanges',q:'Relie chaque mélange à sa composition ou à ses effets.'}];
 const COL=['#1f5fbf','#d62828','#2e8b57','#f7931e','#8b5cf6','#0f9aa8','#be185d'];
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function build(ci){
   const k=CATS[ci].k;
+  if(MULTI[k]){const items=[];MULTI[k].forEach((a,d)=>a.forEach(t=>items.push({d,t})));return{multi:1,L:DR.map(d=>d.n),right:shuf(items),ml:{},res:{},rv:{}}}
   const src=k==='mix'?MIX:DR,key=k==='mix'?'t':k;
   const items=src.map((d,i)=>({d:i,t:d[key]}));
   return{L:src.map(d=>d.n),right:shuf(items),tgt:items.map(x=>x.t),link:{},res:{},rv:{}};
@@ -102,12 +109,14 @@ let cur=0,selL=null,selR=null;
 const stt=()=>ST[cur]||(ST[cur]=build(cur));
 const rOf=(st,l)=>st.link[l];
 const lOfR=(st,r)=>{for(const l in st.link)if(st.link[l]===r)return +l;return null};
+const goodM=(st,l,r)=>st.right.some(x=>x.d===l&&x.t===st.right[r].t);
 function mk(st,l,r){
   for(const x in st.link)if(+x===l||st.link[x]===r){delete st.link[x];delete st.res[x];delete st.rv[x]}
   st.link[l]=r;selL=selR=null;
 }
 function clickL(l){
   const st=stt();$('msg').textContent='';
+  if(st.multi){if(selR!==null){st.ml[selR]=l;delete st.res[selR];delete st.rv[selR];selR=null}else selL=selL===l?null:l;render();return}
   if(selR!==null){mk(st,l,selR)}
   else if(st.link[l]!==undefined){delete st.link[l];delete st.res[l];delete st.rv[l];selL=null}
   else selL=selL===l?null:l;
@@ -115,6 +124,11 @@ function clickL(l){
 }
 function clickR(r){
   const st=stt();$('msg').textContent='';
+  if(st.multi){
+    if(selL!==null){if(st.ml[r]===selL){delete st.ml[r]}else st.ml[r]=selL;delete st.res[r];delete st.rv[r]}
+    else if(st.ml[r]!==undefined){delete st.ml[r];delete st.res[r];delete st.rv[r];selR=null}
+    else selR=selR===r?null:r;
+    render();return}
   if(selL!==null){mk(st,selL,r)}
   else{const l=lOfR(st,r);if(l!==null){delete st.link[l];delete st.res[l];delete st.rv[l];selR=null}else selR=selR===r?null:r}
   render();
@@ -127,19 +141,20 @@ function render(){
   const cl=$('cl'),cr=$('cr');cl.innerHTML='';cr.innerHTML='';
   st.L.forEach((n,l)=>{
     const b=document.createElement('button');b.type='button';
-    const r=st.link[l];
-    b.className='card dr'+(r!==undefined?' lk':'')+(selL===l?' sel':'')+(st.res[l]?' '+st.res[l]:'');
+    const has=st.multi?Object.values(st.ml).includes(l):st.link[l]!==undefined;
+    b.className='card dr'+(has?' lk':'')+(selL===l?' sel':'')+(!st.multi&&st.res[l]?' '+st.res[l]:'');
     b.style.setProperty('--c',COL[l]);b.textContent=n;b.onclick=()=>clickL(l);cl.appendChild(b);
   });
   st.right.forEach((it,r)=>{
     const b=document.createElement('button');b.type='button';
-    const l=lOfR(st,r);
-    b.className='card'+(l!==null?' lk':'')+(selR===r?' sel':'')+(l!==null&&st.res[l]?' '+st.res[l]:'');
+    const l=st.multi?(st.ml[r]===undefined?null:st.ml[r]):lOfR(st,r);
+    const rs=l===null?undefined:(st.multi?st.res[r]:st.res[l]);
+    b.className='card'+(l!==null?' lk':'')+(selR===r?' sel':'')+(rs?' '+rs:'');
     if(l!==null)b.style.setProperty('--c',COL[l]);
     if(it.c){const g=document.createElement('span');g.className='tg';g.textContent=it.c;b.appendChild(g)}
     b.appendChild(document.createTextNode(it.t));b.onclick=()=>clickR(r);cr.appendChild(b);
   });
-  const tot=st.L.length,cnt=v=>Object.keys(st.res).filter(l=>st.res[l]===v&&!st.rv[l]).length;
+  const tot=st.multi?st.right.length:st.L.length,cnt=v=>Object.keys(st.res).filter(l=>st.res[l]===v&&!st.rv[l]).length;
   const gr=(c,lb,n)=>'<div class="gauge-row '+c+'"><span>'+lb+'</span><div class="tr"><div class="fl" style="width:'+100*n/tot+'%"></div></div><span class="v">'+n+' / '+tot+'</span></div>';
   $('gauge').innerHTML=gr('y','Réussi',cnt('ok'))+gr('n','Raté',cnt('ko'));
   lines();
@@ -147,23 +162,32 @@ function render(){
 function lines(){
   const st=stt(),bd=$('board'),svg=$('ln'),br=bd.getBoundingClientRect();
   const L=$('cl').children,R=$('cr').children;let h='';
-  for(const l in st.link){
-    const a=L[l].getBoundingClientRect(),b=R[st.link[l]].getBoundingClientRect();
+  const pairs=st.multi?Object.keys(st.ml).map(r=>[st.ml[r],+r,st.res[r]]):Object.keys(st.link).map(l=>[+l,st.link[l],st.res[l]]);
+  pairs.forEach(([l,r,rs])=>{
+    const a=L[l].getBoundingClientRect(),b=R[r].getBoundingClientRect();
     const x1=a.right-br.left,y1=a.top+a.height/2-br.top,x2=b.left-br.left,y2=b.top+b.height/2-br.top,m=(x2-x1)/2;
-    const col=st.res[l]==='ok'?'var(--ok)':st.res[l]==='ko'?'var(--bad)':COL[l];
+    const col=rs==='ok'?'var(--ok)':rs==='ko'?'var(--bad)':COL[l];
     h+=`<path d="M${x1} ${y1}C${x1+m} ${y1},${x2-m} ${y2},${x2} ${y2}" stroke="${col}"/>`;
-  }
+  });
   svg.innerHTML=h;
 }
 $('chk').onclick=()=>{
   const st=stt();let un=0,bad=0;
+  if(st.multi){
+    st.right.forEach((x,r)=>{const l=st.ml[r];if(l===undefined){un++;delete st.res[r];return}st.rv[r]=false;st.res[r]=goodM(st,l,r)?'ok':'ko';if(st.res[r]==='ko')bad++});
+    render();
+    $('msg').textContent=un?'Il reste '+un+' carte'+(un>1?'s':'')+' à relier.':bad?'Corrige les liens en rouge (touche une carte pour le défaire).':'Bravo, tout est correct !';
+    $('msg').style.color=!un&&!bad?'var(--ok)':'var(--ink)';return;
+  }
   st.L.forEach((n,l)=>{const r=st.link[l];if(r===undefined){un++;delete st.res[l];return}st.rv[l]=false;st.res[l]=st.right[r].t===st.tgt[l]?'ok':'ko';if(st.res[l]==='ko')bad++});
   render();
   $('msg').textContent=un?'Il reste '+un+' produit'+(un>1?'s':'')+' à relier.':bad?'Corrige les liens en rouge (touche une carte pour le défaire).':'Bravo, tout est correct !';
   $('msg').style.color=!un&&!bad?'var(--ok)':'var(--ink)';
 };
 $('ans').onclick=()=>{
-  const st=stt();st.link={};st.res={};st.rv={};
+  const st=stt();
+  if(st.multi){st.ml={};st.res={};st.rv={};st.right.forEach((x,r)=>{st.ml[r]=x.d;st.res[r]='ok';st.rv[r]=true});selL=selR=null;render();$('msg').textContent='Réponses affichées';$('msg').style.color='var(--ink)';return}
+  st.link={};st.res={};st.rv={};
   const used=new Set();st.L.forEach((n,l)=>{const r=st.right.findIndex((x,j)=>!used.has(j)&&x.t===st.tgt[l]);used.add(r);st.link[l]=r;st.res[l]='ok';st.rv[l]=true});
   selL=selR=null;render();$('msg').textContent='Réponses affichées';$('msg').style.color='var(--ink)';
 };
@@ -173,5 +197,72 @@ if(window.ResizeObserver)new ResizeObserver(lines).observe($('board'));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lines);
 render();
 </script>
+<!--fb-->
+<style>
+#fb-tab{position:absolute;top:0;right:max(0px,env(safe-area-inset-right,0px));z-index:30;display:block;box-sizing:border-box;width:auto;max-width:min(400px,calc(100vw - 130px));margin:0;padding:4px 10px 5px;font:700 .75rem/1.2 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;color:#fff;background:#0b4f9e;border:2px solid #f7931e;border-top:0;border-radius:0 0 8px 8px;box-shadow:0 2px 4px rgba(0,0,0,.15);cursor:pointer}
+#fb-tab:hover,#fb-tab:focus-visible{background:#f7931e;color:#14233b}@media (prefers-color-scheme:dark){#fb-tab{background:#123a70}#fb-tab:hover,#fb-tab:focus-visible{background:#f7931e;color:#14233b}}:root[data-theme="dark"] #fb-tab{background:#123a70}
+@media (max-width:560px){:root{padding-top:calc(46px + env(safe-area-inset-top,0px))!important}}
+#fb-ov{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,40,.55);font:16px/1.4 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#fb-ov.on{display:flex}
+#fb-box{box-sizing:border-box;width:min(560px,100%);max-height:100%;overflow:auto;padding:18px;border-radius:12px;border-top:6px solid #f7931e;background:#fff;color:#14233b;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#fb-box *{box-sizing:border-box}
+#fb-box .fb-h{margin:0 0 4px;font-size:1.15rem;font-weight:800;line-height:1.25}
+#fb-box .fb-s{margin:0 0 10px;font-size:.88rem;color:#55627a}
+#fb-box textarea{display:block;width:100%;min-height:9em;margin:0;padding:10px;font-size:16px;line-height:1.4;font-family:inherit;color:#14233b;background:#fff;border:2px solid #c8d3e4;border-radius:8px;resize:vertical}
+#fb-box textarea:focus{outline:none;border-color:#0b4f9e}
+#fb-box .fb-r{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#fb-box button,#fb-box a.fb-b{display:inline-block;margin:0;padding:8px 16px;font-weight:700;font-size:.95rem;line-height:1.2;font-family:inherit;text-decoration:none;color:#14233b;background:#fff;border:2px solid #c8d3e4;border-radius:999px;cursor:pointer}
+#fb-box button.fb-p{color:#fff;background:#0b4f9e;border-color:#0b4f9e}
+#fb-box button[disabled]{opacity:.6;cursor:default}
+#fb-st{margin:10px 0 0;font-size:.9rem;font-weight:600;min-height:1.2em}
+#fb-st.ok{color:#1f7a4d}#fb-st.er{color:#b42318}
+@media (prefers-color-scheme:dark){#fb-box{background:#172236;color:#eaf0fa}#fb-box .fb-s{color:#9eabc2}#fb-box textarea{background:#0e1522;color:#eaf0fa;border-color:#2b3a55}#fb-box button,#fb-box a.fb-b{color:#eaf0fa;background:#172236;border-color:#2b3a55}#fb-box button.fb-p{color:#fff;background:#0b4f9e;border-color:#6ea2f5}#fb-st.ok{color:#5ad19a}#fb-st.er{color:#ff8a80}}
+:root[data-theme="dark"] #fb-box{background:#172236;color:#eaf0fa}:root[data-theme="dark"] #fb-box textarea{background:#0e1522;color:#eaf0fa;border-color:#2b3a55}
+</style>
+<button type="button" id="fb-tab">Faire une suggestion ou signaler une erreur</button>
+<div id="fb-ov" role="dialog" aria-modal="true" aria-labelledby="fb-h"><div id="fb-box">
+<p class="fb-h" id="fb-h">Faire une suggestion ou signaler une erreur</p>
+<p class="fb-s" id="fb-g"></p>
+<textarea id="fb-t" aria-label="Ton commentaire" placeholder="Écris ici ta suggestion, ou l’erreur que tu as repérée (avec la question concernée si possible)…"></textarea>
+<div class="fb-r"><button type="button" class="fb-p" id="fb-ok">Envoyer</button><button type="button" id="fb-no">Annuler</button></div>
+<div id="fb-st" aria-live="polite"></div>
+<div class="fb-r" id="fb-fb" hidden><a class="fb-b" id="fb-ml" href="#">Ouvrir ma messagerie</a><button type="button" id="fb-cp">Copier le message</button></div>
+</div></div>
+<script>
+(function(){
+var TO="gabrielle.escaich@gmail.com",$=function(i){return document.getElementById(i)},ov=$('fb-ov'),ta=$('fb-t'),st=$('fb-st'),ok=$('fb-ok');
+function game(){return (document.title||'Jeu').replace(/\s+/g,' ').trim()}
+function say(m,c){st.textContent=m;st.className=c||''}
+function open(){$('fb-g').textContent='Jeu : '+game();say('');$('fb-fb').hidden=true;ov.classList.add('on');setTimeout(function(){try{ta.focus()}catch(e){}},30)}
+function close(){ov.classList.remove('on')}
+function mail(txt){
+  var sub='Suggestion / erreur - '+game(),body=txt+'\n\n--\nJeu : '+game()+'\n'+location.href;
+  var u='mailto:'+TO+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.length>1500?body.slice(0,1500)+'\n[…message tronqué : utilise « Copier le message »]':body);
+  $('fb-ml').href=u;$('fb-fb').hidden=false;$('fb-ml').dataset.full=body;
+}
+$('fb-tab').onclick=open;$('fb-no').onclick=close;
+ov.addEventListener('click',function(e){if(e.target===ov)close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+$('fb-cp').onclick=function(){
+  var t=$('fb-ml').dataset.full||ta.value;
+  try{navigator.clipboard.writeText(t).then(function(){say('Message copié. Colle-le dans un e-mail à '+TO+'.','ok')},function(){ta.focus();ta.select();say('Sélectionne et copie le texte ci-dessus.','er')})}catch(e){ta.focus();ta.select();say('Sélectionne et copie le texte ci-dessus.','er')}
+};
+ok.onclick=function(){
+  var txt=ta.value.trim();
+  if(!txt){say('Écris d’abord ton commentaire.','er');ta.focus();return}
+  ok.disabled=true;say('Envoi en cours…');$('fb-fb').hidden=true;
+  var done=false;
+  function fail(){ if(done)return;done=true;ok.disabled=false;mail(txt);say('L’envoi direct n’a pas fonctionné. Envoie ton message avec ta messagerie ou copie-le, à '+TO+'.','er')}
+  var tm=setTimeout(fail,15000);
+  try{
+    fetch('https://formsubmit.co/ajax/'+TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Suggestion / erreur - '+game(),_template:'table',Jeu:game(),Message:txt,Page:location.href})})
+    .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}},function(){return {ok:r.ok,j:{}}})})
+    .then(function(x){clearTimeout(tm);if(done)return;if(x.ok&&x.j&&String(x.j.success)!=='false'){done=true;ok.disabled=false;ta.value='';say('Merci ! Ton message a bien été envoyé.','ok');setTimeout(close,2200)}else{clearTimeout(tm);fail()}})
+    .catch(function(){clearTimeout(tm);fail()});
+  }catch(e){clearTimeout(tm);fail()}
+};
+})();
+</script>
+<!--/fb-->
 </body>
 </html>
